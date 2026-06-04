@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7x7zi Pranks & Projects</title>
+    <!-- FontAwesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-primary: #0a0b10;
+            --bg-secondary: #111420;
+            --accent-neon: #00ff66;
+            --accent-glow: rgba(0, 255, 102, 0.4);
+            --text-main: #f0f3f8;
+            --text-muted: #8b9bb4;
+            --border-color: rgba(0, 255, 102, 0.15);
+            --gradient-text: linear-gradient(45deg, #00ff66, #00e5ff, #7209b7, #00ff66);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* خلفية الشبكة المتحركة */
+        .bg-matrix {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                linear-gradient(rgba(10, 11, 16, 0.85), rgba(10, 11, 16, 0.95)),
+                radial-gradient(circle at 50% 50%, transparent 40%, var(--bg-primary) 85%),
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 102, 0.03) 2px, rgba(0, 255, 102, 0.03) 4px);
+            background-size: cover;
+            overflow: hidden;
+            transition: transform 0.1s ease-out;
+        }
+
+        .bg-matrix::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 102, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 102, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            transform: perspective(500px) rotateX(60deg);
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(40px); }
+        }
+
+        /* شاشة التحميل */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.4s ease, visibility 0.4s;
+        }
+
+        .cyber-spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid transparent;
+            border-top-color: var(--accent-neon);
+            border-bottom-color: var(--accent-neon);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            filter: drop-shadow(0 0 10px var(--accent-neon));
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loader-text {
+            margin-top: 20px;
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--accent-neon);
+            letter-spacing: 2px;
+            font-size: 14px;
+        }
+
+        /* النافذة الترحيبية (Modal) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 6, 10, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .welcome-modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--accent-neon);
+            box-shadow: 0 0 30px var(--accent-glow);
+            padding: 40px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.8) translateY(30px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-overlay.active .welcome-modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-overlay.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .modal-overlay.fade-out .welcome-modal {
+            transform: scale(0.8) translateY(-50px);
+        }
+
+        .welcome-modal h2 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .welcome-modal p {
+            color: var(--text-muted);
+            font-size: 16px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .cyber-btn {
+            background: transparent;
+            color: var(--accent-neon);
+            border: 1px solid var(--accent-neon);
+            padding: 12px 35px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .cyber-btn:hover {
+            background: var(--accent-neon);
+            color: var(--bg-primary);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        /* شريط التنقل */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(17, 20, 32, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            background: var(--gradient-text);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientMoveText 6s ease infinite;
+            filter: drop-shadow(0 0 8px rgba(0, 255, 102, 0.3));
+        }
+
+        @keyframes gradientMoveText {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .stats-counter {
+            font-family: 'Share Tech Mono', monospace;
+            background: rgba(0, 255, 102, 0.08);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--accent-neon);
+        }
+
+        main {
+            padding: 120px 5% 60px 5%;
+            max-width: 1000px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease;
+        }
+
+        main.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+            font-size: 28px;
+        }
+
+        .section-title span {
+            color: var(--accent-neon);
+        }
+
+        .apps-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* البطاقات */
+        .app-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .app-card.reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .app-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-neon);
+            box-shadow: 0 10px 25px rgba(0, 255, 102, 0.08);
+        }
+
+        .app-info-block {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .app-icon {
+            width: 65px;
+            height: 65px;
+            background: rgba(0, 255, 102, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            color: var(--accent-neon);
+            transition: all 0.3s ease;
+        }
+
+        .app-card:hover .app-icon {
+            background: var(--accent-neon);
+            color: var(--bg-primary);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .app-details h3 {
+            font-size: 20px;
+            margin-bottom: 6px;
+            color: #fff;
+        }
+
+        .app-details p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .btn-download {
+            background: rgba(0, 255, 102, 0.1);
+            color: var(--accent-neon);
+            border: 1px solid var(--accent-neon);
+            padding: 12px 28px;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-download:hover {
+            background: var(--accent-neon);
+            color: var(--bg-primary);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .ripple {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: scale(0);
+            animation: rippleEffect 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes rippleEffect {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 25px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 100px;
+        }
+
+        @media (max-width: 768px) {
+            header { padding: 15px 20px; }
+            .logo { font-size: 20px; }
+            main { padding-top: 100px; }
+            .app-card { flex-direction: column; align-items: flex-start; padding: 20px; }
+            .app-info-block { width: 100%; }
+            .btn-download { width: 100%; justify-content: center; padding: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-matrix"></div>
+
+    <div id="loader">
+        <div class="cyber-spinner"></div>
+        <div class="loader-text">LOADING PRANK SYSTEM...</div>
+    </div>
+
+    <div class="modal-overlay" id="welcomeModal">
+        <div class="welcome-modal">
+            <h2>مرحباً بك في منصة مشاريع تطبيقات</h2>
+            <p>تم التصميم والتطوير والتعديل من طرف عماد يمكنك اضافة مشاريعك ب تواصل معي Insta:7x7zi</p>
+            <button class="cyber-btn" id="closeModalBtn">حسناً</button>
+        </div>
+    </div>
+
+    <header>
+        <div class="logo">7x7zi Projects</div>
+        <div class="stats-counter">
+            <i class="fa-solid fa-ghost"></i>
+            <span>أدوات: <strong id="projectCount">0</strong></span>
+        </div>
+    </header>
+
+    <main id="mainContent">
+        <h2 class="section-title">مستودع <span>أدوات و مشاريع</span></h2>
+        
+        <div class="apps-container">
+            
+            <!-- التطبيق الأول -->
+            <div class="app-card">
+                <div class="app-info-block">
+                    <div class="app-icon">
+                        <i class="fa-solid fa-terminal"></i>
+                    </div>
+                    <div class="app-details">
+                        <h3>Skethware Pro</h3>
+                        <p>Sketchware Pro هو تطبيق لتطوير تطبيقات أندرويد مباشرة من الهاتف، يتيح إنشاء التطبيقات باستخدام البرمجة المرئية (Blocks) أو كتابة أكواد Java وXML دون الحاجة إلى حاسوب.</p>
+                    </div>
+                </div>
+                <!-- Change Download Link Here -->
+                <button class="btn-download" data-link="https://www.mediafire.com/file/dtv1i8e68h8wby1/Sketchware_Pro_v7.0.0.apk/file">
+                    <i class="fa-solid fa-download"></i> تحميل الأداة
+                </button>
+            </div>
+
+            <!-- التطبيق الثاني -->
+            <div class="app-card">
+                <div class="app-info-block">
+                    <div class="app-icon">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="app-details">
+                        <h3>حماية الاندرويد (فيروس)</h3>
+                        <p>اكتشف بنفسك</p>
+                    </div>
+                </div>
+                <!-- Change Download Link Here -->
+                <button class="btn-download" data-link="https://www.mediafire.com/file/vvfvafuys0s604z/Android_System_Checker_1.0.apk/file">
+                    <i class="fa-solid fa-download"></i> تحميل الأداة
+                </button>
+            </div>
+
+            <!-- التطبيق الثالث -->
+            <div class="app-card">
+                <div class="app-info-block">
+                    <div class="app-icon">
+                        <i class="fa-solid fa-bug"></i>
+                    </div>
+                    <div class="app-details">
+                        <h3>فيروس فري فاير </h3>
+                        <p>فيروس يشبه فري </p>
+                    </div>
+                </div>
+                <!-- Change Download Link Here -->
+                <button class="btn-download" data-link="https://www.mediafire.com/file/u4tr1w7zpdakbvk/Free_fire_1.0.apk/file">
+                    <i class="fa-solid fa-download"></i> تحميل الأداة
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 7x7zi Projects - Developed by Imad
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const loader = document.getElementById("loader");
+            const modal = document.getElementById("welcomeModal");
+            const closeModalBtn = document.getElementById("closeModalBtn");
+            const mainContent = document.getElementById("mainContent");
+            const downloadButtons = document.querySelectorAll(".btn-download");
+            const projectCountEl = document.getElementById("projectCount");
+            const appCards = document.querySelectorAll(".app-card");
+
+            let isLoaderRemoved = false;
+
+            function removeLoader() {
+                if (!isLoaderRemoved) {
+                    isLoaderRemoved = true;
+                    if (loader) {
+                        loader.style.opacity = "0";
+                        loader.style.visibility = "hidden";
+                    }
+                    setTimeout(() => {
+                        if (modal) modal.classList.add("active");
+                    }, 200);
+                }
+            }
+
+            setTimeout(removeLoader, 500);
+            window.addEventListener("load", removeLoader);
+
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener("click", () => {
+                    modal.classList.add("fade-out");
+                    setTimeout(() => {
+                        modal.style.display = "none";
+                        mainContent.classList.add("visible");
+                        revealCardsOnScroll(); 
+                        animateCounter(appCards.length, projectCountEl); 
+                    }, 500);
+                });
+            }
+
+            function createRipple(event) {
+                const button = event.currentTarget;
+                const circle = document.createElement("span");
+                const diameter = Math.max(button.clientWidth, button.clientHeight);
+                const radius = diameter / 2;
+                const rect = button.getBoundingClientRect();
+                
+                circle.style.width = circle.style.height = `${diameter}px`;
+                circle.style.left = `${event.clientX - rect.left - radius}px`;
+                circle.style.top = `${event.clientY - rect.top - radius}px`;
+                circle.classList.add("ripple");
+
+                const previousRipple = button.querySelector(".ripple");
+                if (previousRipple) previousRipple.remove();
+                button.appendChild(circle);
+            }
+
+            downloadButtons.forEach(button => {
+                button.addEventListener("click", function(e) {
+                    createRipple(e);
+                    const targetLink = this.getAttribute("data-link");
+                    setTimeout(() => {
+                        // Change Download Link Here
+                        window.location.href = targetLink;
+                    }, 350); 
+                });
+            });
+
+            function animateCounter(target, element) {
+                if (!element || target === 0) return;
+                let current = 0;
+                const duration = 1200;
+                const stepTime = Math.abs(Math.floor(duration / target));
+                const timer = setInterval(() => {
+                    current += 1;
+                    element.textContent = current;
+                    if (current >= target) clearInterval(timer);
+                }, stepTime);
+            }
+
+            function revealCardsOnScroll() {
+                appCards.forEach(card => {
+                    const cardTop = card.getBoundingClientRect().top;
+                    const triggerPoint = window.innerHeight - 50;
+                    if (cardTop < triggerPoint) {
+                        card.classList.add("reveal");
+                    }
+                });
+            }
+
+            window.addEventListener("scroll", revealCardsOnScroll);
+
+            document.addEventListener("mousemove", (e) => {
+                const matrixBg = document.querySelector(".bg-matrix");
+                if (matrixBg && window.innerWidth > 768) {
+                    const moveX = (e.clientX - window.innerWidth / 2) * 0.008;
+                    const moveY = (e.clientY - window.innerHeight / 2) * 0.008;
+                    matrixBg.style.transform = `translate(${moveX}px, ${moveY}px)`;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
